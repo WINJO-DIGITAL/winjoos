@@ -1,7 +1,8 @@
 # WINJO OS: architecture proposal
 
-**Status: proposed, awaiting your review (6 December 2026). No application code has been written.** The brief (§15)
-asks for the architecture to be proposed and approved before implementation; these documents cover its steps 1–14.
+**Status (6 December 2026): approved with the decisions below. Phase 0 (foundations) is built and awaiting your
+sign-off; see [09 Implementation status](09-implementation-status.md).** These documents cover steps 1–14 of the
+brief (§15).
 
 | # | Document | Brief steps |
 |---|---|---|
@@ -13,6 +14,7 @@ asks for the architecture to be proposed and approved before implementation; the
 | 06 | [AI orchestration layer](06-ai-orchestration.md) | 11 |
 | 07 | [Security, privacy and compliance](07-security-and-compliance.md) | 12 |
 | 08 | [Implementation phases, acceptance criteria and tests](08-phases-and-acceptance.md) | 13–14 |
+| 09 | [Implementation status](09-implementation-status.md) | — |
 
 ## The proposal in one page
 
@@ -37,20 +39,17 @@ asks for the architecture to be proposed and approved before implementation; the
   Companies House, FSA hygiene data, OpenStreetMap extracts and manual entry. Email is not free at volume. SMS is
   possible only through your own Android phone. Missed calls must be logged by hand unless we build a companion app.
 
-## Decisions needed from you before Phase 0
+## Your decisions (6 December 2026)
 
-1. **Hosting:** approve **option A** (your existing Vercel Pro plus the website's Postgres in a separate `os`
-   schema, £0 new) or choose B (a small VPS, about £4–£8 a month) or C (your own hardware). See
-   [03 §6](03-system-architecture.md).
-2. **Website database:** confirm which Supabase plan project `oqwkvrhkgmuhrrxfsahx` is on, and that WINJO OS may add an
-   `os` schema and a read-only role there.
-3. **Email:** approve using the existing IONOS mailbox (which address, for example `hello@` or a named person's
-   mailbox) as WINJO OS's sending and reply mailbox.
-4. **Backups:** where the two encrypted backup copies should live (each must be free or approved).
-5. **SMS and missed calls:** in scope now, later, or never? SMS needs a SIM whose terms allow it.
-6. **Ventures at launch:** WINJO Digital only, or others from day one?
-7. **AI budget:** a starting monthly cap (proposed default £20, every purpose off until switched on).
-8. **Legal review:** whether you will have a qualified adviser confirm the PECR and LIA position before prospect
-   outreach (Phase 6) is switched on.
+| # | Question | Answer |
+|---|---|---|
+| 1 | Hosting | **Option A.** A separate Vercel project on your Pro account. |
+| 2 | Website database | **Free-plan Supabase, project `oqwkvrhkgmuhrrxfsahx`.** WINJO OS lives in its own `os` schema there. Limits this brings are in [02 §5](02-dependency-register.md). |
+| 3 | Email | **The WINJO Digital IONOS mailbox.** The exact address is needed before Phase 2. |
+| 4 | Backups | *Open.* Needed before real lead data goes in (Phase 1), because the free plan has no restorable backups. |
+| 5 | SMS and missed calls | *Not answered; treated as later.* Missed calls can be logged by hand. |
+| 6 | Ventures at launch | *Not answered; WINJO Digital only.* The schema already supports more. |
+| 7 | AI budget | **£0 for now.** Every AI purpose ships switched off, and every feature must work without AI. You will set a budget once you have seen what helps. |
+| 8 | Legal review | *Not answered.* Needed before prospect outreach (Phase 6) is switched on. |
 
-Once these are answered, implementation starts at Phase 0 and stops for your confirmation at the end of each phase.
+Each phase stops for your confirmation before the next one starts.

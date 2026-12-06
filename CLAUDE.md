@@ -2,9 +2,12 @@
 
 Project instructions for Claude Code working in `winjo-digital/winjoos`.
 
-**Current status:** the architecture proposal is in `docs/architecture/` (start with its `README.md`) and is awaiting
-the owner's approval. Do not start implementation until the decisions listed there are answered. Every external
-service must appear in `docs/architecture/02-dependency-register.md` before code uses it.
+**Current status:** the architecture in `docs/architecture/` is approved with the owner's decisions recorded in its
+`README.md` (Vercel Pro project, schema `os` in the website's free-plan Supabase, IONOS mailbox, AI budget £0).
+Phase 0 (foundations) is built; see `docs/architecture/09-implementation-status.md`. Do not start the next phase until
+the owner signs off the current one. Every external service must appear in `docs/architecture/02-dependency-register.md`
+before code uses it. Do not run migrations against the production database, or create or change Vercel projects,
+without the owner's explicit go-ahead.
 
 ---
 

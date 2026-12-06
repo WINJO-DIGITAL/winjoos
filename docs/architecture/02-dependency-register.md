@@ -30,8 +30,11 @@ else is marked.
 | Lighthouse (optional) | Apache-2.0 | Local website audits without any API. |
 | osmium-tool | GPL-3.0 (run as a separate CLI tool, not linked) | Extracting businesses from OpenStreetMap extracts. |
 | Vitest, Playwright | MIT / Apache-2.0 | Tests (same as the website). |
-| PGlite | Apache-2.0 / PostgreSQL | Real Postgres in-process for fast integration tests. |
-| Mailpit | MIT | Local SMTP/IMAP sink for tests; never in production. |
+| `qrcode` | MIT | Draws the authenticator QR code on our own server (no third-party QR service). |
+| `tsx` | MIT | Runs the TypeScript scripts (migrations, owner creation, worker loop). |
+| ESLint, `eslint-config-next` | MIT | Linting, including the module-boundary rule. |
+| Docker, Docker Compose, `postgres:16` image | Apache-2.0 / PostgreSQL | The exit route: the whole system on any machine. |
+| Mailpit | MIT | Local SMTP/IMAP sink for tests; never in production. Added with email in Phase 2. |
 | SMSGate server and Android app (`capcom6/android-sms-gateway`) | Apache-2.0 (per project listings; confirm the LICENSE file before adopting) | Optional SMS through your own Android phone. See §4. |
 
 ## 2. Free public data sources (lead discovery)
@@ -97,12 +100,13 @@ lists. Calls to people who enquired, or who gave consent, are fine.
 
 | Option | Verdict | Notes |
 |---|---|---|
-| Vercel Pro (already paid) | Existing paid, needs approval | See `03-system-architecture.md` §6. |
-| Website Supabase Postgres (plan unknown) | Existing; plan to be confirmed | WINJO OS uses it only as **plain Postgres** (no Supabase Auth, Storage, Edge Functions or Data API), so it can move to any Postgres with `pg_dump`. |
+| Vercel Pro (already paid) | **Approved by you, 6 December 2026** | WINJO OS runs as its own Vercel project. Vercel Cron calls `/api/worker/tick` every minute (about 43,000 calls a month, short ones); check the project's Usage page after the first week. |
+| Website Supabase Postgres, **free plan** | **Approved by you, 6 December 2026** (schema `os` in project `oqwkvrhkgmuhrrxfsahx`) | WINJO OS uses it only as **plain Postgres** (no Supabase Auth, Storage, Edge Functions or Data API), so it can move to any Postgres with `pg_dump`. Free-plan limits it shares with the website: a **500 MB database**, and **no backups you can restore from the dashboard** (as researched for this proposal, not re-checked today), so our own `pg_dump` backups (Phase 0 follow-up, needs a destination from you) are the only safety net. Free projects pause after a week of low activity; WINJO OS's per-minute worker keeps the database active, so it will not pause while WINJO OS runs. |
 | Supabase "WINJO Back" free org | Not suitable | Two-project limit reached; free projects pause. |
 | Small VPS (Hetzner, OVH, …) running Docker Compose | Paid, needs approval | The cleanest ownership option, at about £4–£8 a month (not re-verified today). |
 | Oracle Cloud Always Free | Permitted in price; **not recommended for production** | Real risk of idle-instance reclaim and account termination. |
 | Your own machine with Cloudflare Tunnel (free) | Permitted | £0, but uptime depends on home power and broadband. Reasonable for a backup worker, not the primary system. |
+| GitHub Actions (CI) | Permitted, optional | Free minutes on private repositories are limited each month. With no payment method on the account, GitHub stops jobs at the limit rather than billing. Losing CI breaks nothing: every check also runs locally (`npm test`, `npm run e2e`). |
 
 ## 6. AI APIs (the §2.B exception)
 

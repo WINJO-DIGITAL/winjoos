@@ -9,7 +9,7 @@ before the next one starts. Nothing is marked done while it depends on a missing
 | Layer | Tool | What it covers |
 |---|---|---|
 | Unit | Vitest | Every `domain/` function: dedupe scoring, PECR classification, sending guards, budget gate, step-graph validation, attribution maths, scoring. |
-| Integration | Vitest + **PGlite** (real Postgres in-process); CI also runs against Postgres 16 in Docker | Migrations apply from empty; constraints and unique indexes; SKIP LOCKED claiming under concurrency; outbox → job → handler; erasure across tables; RLS barriers. |
+| Integration | Vitest against a real throwaway **PostgreSQL 16** (a local server started by the tests, or the CI service container) | Migrations apply from empty; constraints and unique indexes; SKIP LOCKED claiming under concurrency; outbox → job → handler; erasure across tables; RLS barriers. |
 | Contract | Recorded fakes | AI adapters (Anthropic, OpenAI-compatible), SMTP/IMAP (Mailpit), Companies House and FSA (recorded fixtures), SMSGate. |
 | End to end | Playwright | Sign-in with TOTP, create a lead, move a deal, approve a draft, see the timeline; mobile viewport. |
 | Scenario | Scripted "day in the life" with a fake clock | E.g. an enquiry arrives → acknowledgement → day-2 draft approved → the prospect replies on day 3 → the day-5 step **does not send** → a won deal stops everything. |
@@ -26,9 +26,9 @@ evidence.**
 Repository scaffold (Next.js, TypeScript strict, ESLint with module-boundary rules), the SQL migration runner, the
 `os` schema, ventures, users, memberships, sessions, TOTP, roles, the audit log, the secrets store, the job queue,
 outbox, scheduler and worker tick (Vercel Cron and Node loop), the health endpoint, structured logging, Dockerfile and
-`docker-compose.yml` (app, worker, Postgres, Mailpit), CI.
+`docker-compose.yml` (app, worker, Postgres; Mailpit joins in Phase 2 with email), CI.
 
-**Accept when:** migrations apply from empty on PGlite and Postgres 16; sign-in requires TOTP; the role matrix test
+**Accept when:** migrations apply from empty on Postgres 16; sign-in requires TOTP; the role matrix test
 passes; 1,000 jobs across 4 concurrent workers each run exactly once; a job killed mid-run is retried after its lock
 expires; a failing job goes dead after `max_attempts` and alerts; the audit log rejects UPDATE and DELETE; secrets
 round-trip encrypted and never appear in logs; `docker compose up` gives a working system.

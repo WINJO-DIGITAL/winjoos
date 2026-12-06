@@ -167,13 +167,13 @@ All model calls go through `ai.run(purpose, input, schema)`. No module imports a
 | Auth | Own email + password (argon2id) **with mandatory TOTP**, server-side sessions in Postgres, httpOnly cookies | Few staff users; no vendor. Rejected: Supabase Auth (ties the OS to Supabase), Auth0/Clerk (paid). |
 | Permissions | Role-based, per venture (owner, admin, sales, marketing, viewer), checked in services; Postgres row-level security as a second line on `os.*` | Defence in depth. |
 | Queue and scheduler | `os.jobs` with SKIP LOCKED, `os.schedules` for recurring jobs | No Redis. Rejected: pg-boss (fine, but our own ~300 lines is simpler to own and audit). |
-| Logging | Structured JSON logs (pino) to stdout; `os.audit_log` for business actions; `os.ai_calls` and `os.job_runs` for operations | Platform log capture on Vercel or Docker, with no paid log service. |
+| Logging | Structured JSON logs (our own ~60-line logger with secret redaction) to stdout; `os.audit_log` for business actions; `os.ai_calls` and `os.job_runs` for operations | Platform log capture on Vercel or Docker, with no paid log service. |
 | Monitoring | `/api/health` (DB, queue lag, dead jobs, mailbox health, AI budget), a "System" page, and a daily owner digest that flags failures | No paid APM. |
 | Backups | Nightly `pg_dump` of the `os` schema, encrypted with `age`, kept in two places; monthly restore drill | Where the copies go is a decision for you (see §6). |
-| Testing | Vitest (unit), PGlite (integration on real Postgres), Playwright (E2E), fixture-based metric reconciliation | Same tools as the website. |
+| Testing | Vitest (unit), integration tests against a real throwaway PostgreSQL 16 (one fresh database per test file), Playwright (E2E against a production build), fixture-based metric reconciliation | Same tools as the website. PGlite was dropped: it cannot test concurrent workers, which need real connections. |
 | Deployment | Git push → CI (lint, typecheck, test, migrate dry-run) → deploy. Dockerfile and `docker-compose.yml` kept working at all times as the **exit route** | Avoids lock-in to any host. |
 
-## 6. Hosting: decision needed
+## 6. Hosting: decided — option A (6 December 2026)
 
 WINJO OS cannot run on a genuinely free, always-on host without real reliability risk (`01-discovery.md` §4). The
 code runs on any of these without changes:
@@ -184,6 +184,7 @@ code runs on any of these without changes:
 | B. One small VPS with Docker Compose (app, worker, Postgres, backups) | About £4–£8 a month | Most control, with no serverless limits. | New recurring cost; you maintain the server (patching). Website data is reached through a read-only remote connection. |
 | C. Your own hardware + Cloudflare Tunnel | £0 | Fully owned. | Uptime depends on your home power and broadband. |
 
-**Recommendation:** start on **A**, with B's Docker Compose kept working in CI so moving costs an afternoon, not a
+**Decision:** you chose **A** (a separate Vercel project on your Pro account, schema `os` in the website's free-plan
+Supabase database). **Recommendation that stands:** keep B's Docker Compose working in CI so moving costs an afternoon, not a
 rebuild. Backups go to two places you choose (for example an encrypted copy pulled to your own machine plus one other
 location). Under the policy, the backup destination must also be free or approved.
