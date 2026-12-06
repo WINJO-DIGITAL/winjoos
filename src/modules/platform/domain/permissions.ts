@@ -11,7 +11,12 @@ export const ACTIONS = [
   "audit.view",
   "users.manage",
   "secrets.manage",
-  "venture.settings",
+  "venture.settings", // pipelines, custom fields
+  "crm.view",
+  "crm.edit", // create and change organisations, people, deals, notes, tasks, appointments
+  "crm.merge",
+  "crm.import", // bulk personal data in
+  "crm.export", // bulk personal data out
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -22,6 +27,11 @@ const MATRIX: Record<Action, readonly Role[]> = {
   "users.manage": ["owner", "admin"],
   "secrets.manage": ["owner"],
   "venture.settings": ["owner", "admin"],
+  "crm.view": ["owner", "admin", "sales", "marketing", "viewer"],
+  "crm.edit": ["owner", "admin", "sales", "marketing"],
+  "crm.merge": ["owner", "admin", "sales"],
+  "crm.import": ["owner", "admin"],
+  "crm.export": ["owner", "admin"],
 };
 
 export function can(role: Role | null | undefined, action: Action): boolean {

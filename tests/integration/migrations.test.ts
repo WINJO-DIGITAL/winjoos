@@ -19,13 +19,23 @@ describe("migrations", () => {
     expect(second.alreadyApplied).toEqual(migrations.map((m) => m.version));
   });
 
-  it("seed the WINJO Digital venture and the maintenance schedules", async () => {
-    const ventures = await t.pool`select slug from os.ventures`;
-    expect(ventures.map((v) => v.slug)).toEqual(["winjo-digital"]);
+  it("seed the WINJO Digital venture, its sales pipeline and the recurring jobs", async () => {
+    const ventures = await t.pool`select slug, tenant_id::text from os.ventures`;
+    expect(ventures).toEqual([{ slug: "winjo-digital", tenant_id: "00000000-0000-4000-8000-000000000001" }]);
     const schedules = await t.pool`select name from os.schedules order by name`;
     expect(schedules.map((s) => s.name)).toEqual([
+      "crm.duplicate_scan", "crm.website_ingest",
       "maintenance.prune_finished_jobs", "maintenance.prune_rate_limits", "maintenance.prune_sessions",
     ]);
+    const stages = await t.pool`select s.key, s.kind from os.pipeline_stages s join os.pipelines p on p.id = s.pipeline_id
+      where p.is_default order by s.position`;
+    expect(stages.map((s) => `${s.key}:${s.kind}`)).toEqual(
+      ["new:open", "contacted:open", "qualified:open", "proposal:open", "won:won", "lost:lost"]);
+  });
+
+  it("build no website views on a database without the website's tables", async () => {
+    const [r] = await t.pool`select to_regclass('os_src.enquiries') as v`;
+    expect(r.v).toBeNull();
   });
 
   it("enable row-level security on every os table", async () => {

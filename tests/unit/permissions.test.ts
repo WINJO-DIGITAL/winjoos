@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import { ACTIONS, ROLES, assertCan, can, PermissionDenied, type Action, type Role } from "@/modules/platform";
 
 // The full expected matrix, written out by hand. If a role or action is added, this test fails until it is decided.
+const CRM_ALL = ["crm.view", "crm.edit", "crm.merge", "crm.import", "crm.export"] as const;
 const EXPECTED: Record<Role, Action[]> = {
-  owner: ["system.view", "system.operate", "audit.view", "users.manage", "secrets.manage", "venture.settings"],
-  admin: ["system.view", "system.operate", "audit.view", "users.manage", "venture.settings"],
-  sales: [],
-  marketing: [],
-  viewer: [],
+  owner: ["system.view", "system.operate", "audit.view", "users.manage", "secrets.manage", "venture.settings", ...CRM_ALL],
+  admin: ["system.view", "system.operate", "audit.view", "users.manage", "venture.settings", ...CRM_ALL],
+  sales: ["crm.view", "crm.edit", "crm.merge"],
+  marketing: ["crm.view", "crm.edit"],
+  viewer: ["crm.view"],
 };
 
 describe("permission matrix", () => {

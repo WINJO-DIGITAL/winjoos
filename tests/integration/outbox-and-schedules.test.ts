@@ -56,7 +56,7 @@ describe("outbox", () => {
 
 describe("schedules", () => {
   it("two overlapping ticks enqueue a due schedule only once", async () => {
-    await t.pool`update os.schedules set next_run_at = now() - interval '1 minute', enabled = true`;
+    await t.pool`update os.schedules set next_run_at = now() - interval '1 minute', enabled = (name like 'maintenance.%')`; // other modules' schedules are tested with them
     const counts = await Promise.all([enqueueDueSchedules(t.pool), enqueueDueSchedules(t.pool)]);
     expect(counts.reduce((a, b) => a + b, 0)).toBe(3);
     const jobs = await t.pool`select queue from os.jobs order by queue`;
@@ -67,7 +67,7 @@ describe("schedules", () => {
   });
 
   it("maintenance handlers run cleanly through a real tick", async () => {
-    await t.pool`update os.schedules set next_run_at = now() - interval '1 minute', enabled = true`;
+    await t.pool`update os.schedules set next_run_at = now() - interval '1 minute', enabled = (name like 'maintenance.%')`; // other modules' schedules are tested with them
     const registry = createRegistry();
     registerMaintenance(registry);
     const result = await runTick(t.pool, registry, { driver: "test", budgetMs: 5_000 });
