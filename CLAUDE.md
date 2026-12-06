@@ -2,6 +2,10 @@
 
 Project instructions for Claude Code working in `winjo-digital/winjoos`.
 
+**Current status:** the architecture proposal is in `docs/architecture/` (start with its `README.md`) and is awaiting
+the owner's approval. Do not start implementation until the decisions listed there are answered. Every external
+service must appear in `docs/architecture/02-dependency-register.md` before code uses it.
+
 ---
 
 # WINJO OS — Complete Marketing & Sales Operating System Architecture
