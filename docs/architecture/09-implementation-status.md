@@ -5,7 +5,7 @@ Updated 6 December 2026.
 | Phase | State |
 |---|---|
 | 0. Foundations | **Built and tested; awaiting your sign-off.** Not yet deployed (see "To go live" below). |
-| 1. CRM core and website ingest | Not started. Starts after your sign-off of Phase 0. |
+| 1. CRM core and website ingest | **In progress.** Data model, services and every data acceptance test done and pushed; screens next. Built ahead of your Phase 0 sign-off under your instruction to work autonomously; nothing is deployed. |
 | 2 onwards | Not started. |
 
 ## Phase 0: what was built
@@ -56,6 +56,34 @@ build, desktop and a 375 px phone screen). Typecheck, lint and `next build` clea
   owner account with `npm run owner:create`.
 - **Single venture at launch** (WINJO Digital), though every table already carries the venture.
 - **AI is off** (budget £0). Nothing in Phase 0 uses AI.
+
+## Phase 1: progress so far
+
+Done and tested (commit "Phase 1 (part 1)"):
+
+- Migration `0002_crm`: organisations, people, contact details, pipeline and deals, an append-only timeline, tasks,
+  appointments, custom fields, duplicate review, merges, CSV imports with rollback, revenue, and read-only views
+  (schema `os_src`) over the website's enquiry, quote and payment tables. Those views are created only where the
+  website's tables exist, and nothing in WINJO OS writes to the website's tables.
+- Acceptance results (08, Phase 1):
+  - website ingest, run twice: every agency enquiry appears exactly once with person, organisation, deal and
+    activity; client-site enquiries are left alone; quote moves apply once; payments are linked and the total equals
+    the website's paid rows (no double counting);
+  - duplicate rules: all 200 labelled probes get their expected score and rule; no false blocks;
+  - merge keeps every activity and records a snapshot of what was removed;
+  - 5,000-row CSV import completes in about 27 s in the background worker, reports 100 duplicates, 50 possible
+    duplicates and 49 unreadable rows exactly as labelled, and rolls back keeping the records worked on since;
+  - search by partial name, domain, website, email, phone, postcode or deal title: under 10 ms median at 50,000
+    organisations and people (target 300 ms).
+- The tests found and fixed five real defects before any data was at risk (listed in the commit message), including
+  one that would have stopped migration `0002` running on the shared Supabase database.
+
+Still to do in Phase 1: the CRM screens (lists, detail pages, deals board, tasks, duplicate review, import and export,
+settings), browser tests on desktop and phone, and the phase write-up.
+
+**Needs you before Phase 1 holds real data:** the same go-live items below, plus your go-ahead to run migration
+`0002` on the shared database, and an approved backup destination (decision 4), because the CRM is the first thing
+that stores personal data.
 
 ## To go live on Vercel (needs you)
 
